@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A1A1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="웹툰 지침">
+<title>코믹 웹툰 동영상 지침</title>
+<meta name="description" content="NotebookLM용 코믹 웹툰 동영상의 시각 스타일, AI 호스트, 슬라이드 생성 지침을 한 번에 복사하는 앱">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="코믹 웹툰 동영상 지침">
+<meta property="og:description" content="시각 스타일·AI 호스트·20장 슬라이드 지침을 빠르게 복사하세요.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --ground:#F5F4F1;
+    --ink:#1A1A1A;
+    --tone:#C9C9C9;
+    --red:#E5383B;
+    --yellow:#FFD23F;
+    --blue:#4A7BD8;
+    --muted:#6B6B68;
+    --bar:calc(58px + env(safe-area-inset-bottom));
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+  html{-webkit-text-size-adjust:100%;}
+
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:"Noto Sans KR",sans-serif;
+    line-height:1.7;
+    overscroll-behavior-y:none;
+  }
+
+  .app{
+    max-width:760px;
+    margin:0 auto;
+    background:var(--ground);
+    min-height:100vh;
+    min-height:100dvh;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:var(--ink);
+    color:var(--paper);
+    padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+    background-image:radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.1px);
+    background-size:8px 8px;
+  }
+  .topbar-row{display:flex;align-items:baseline;gap:10px;}
+  .topbar h1{
+    font-family:"Black Han Sans",sans-serif;
+    font-weight:400;
+    font-size:20px;
+    letter-spacing:-.01em;
+    margin:0;
+  }
+  .topbar .sub{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--tone);
+  }
+  .chips{
+    display:flex;gap:6px;margin-top:11px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    border:1px solid rgba(255,255,255,.32);
+    color:var(--tone);
+    padding:4px 9px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .chip b{color:var(--yellow);font-weight:500;}
+
+  /* ---------- views ---------- */
+  main{padding:16px 14px calc(var(--bar) + 78px);}
+  .view{display:none;animation:rise .22s ease both;}
+  .view.on{display:block;}
+  @keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .lede{
+    background:var(--paper);
+    border:2px solid var(--ink);
+    padding:16px 16px 15px;
+    margin-bottom:14px;
+  }
+  .lede h2{
+    font-family:"Black Han Sans",sans-serif;
+    font-weight:400;
+    font-size:18px;
+    margin:0 0 6px;
+  }
+  .lede p{
+    font-family:"Gaegu",cursive;
+    font-size:18px;
+    line-height:1.45;
+    margin:0;
+    color:#3d3d3a;
+  }
+  .path{
+    display:inline-block;
+    margin-top:11px;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px;
+    letter-spacing:.03em;
+    color:var(--muted);
+    border-top:1px dashed var(--tone);
+    padding-top:9px;
+  }
+
+  .codewrap{
+    background:var(--paper);
+    border:2px solid var(--ink);
+  }
+  .codehead{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 13px;
+    border-bottom:1px dashed var(--tone);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .dots{display:flex;gap:5px;}
+  .dots i{width:9px;height:9px;border-radius:50%;display:block;border:1.5px solid var(--ink);}
+  .dots i:nth-child(1){background:var(--red);}
+  .dots i:nth-child(2){background:var(--yellow);}
+  .dots i:nth-child(3){background:var(--blue);}
+  pre{margin:0;padding:16px 14px 22px;overflow-x:auto;}
+  code{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;
+    line-height:1.72;
+    white-space:pre;
+  }
+
+  .setting{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:4px 12px;
+    background:var(--paper);
+    border:2px solid var(--ink);
+    padding:12px 14px;
+    margin-bottom:14px;
+    font-size:13px;
+  }
+  .setting-k{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;letter-spacing:.06em;color:var(--muted);
+    align-self:center;
+  }
+  .setting-v{font-weight:500;}
+
+  /* ---------- copy button ---------- */
+  .copyfab{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(var(--bar) + 14px);
+    z-index:40;
+    width:min(732px,calc(100% - 28px));
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-family:"Black Han Sans",sans-serif;font-size:15px;
+    background:var(--ink);color:var(--paper);
+    border:2px solid var(--ink);
+    padding:13px 18px;
+    cursor:pointer;
+    transition:background-color .15s ease,color .15s ease;
+  }
+  .copyfab:active{background:#333;}
+  .copyfab:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+  .copyfab.done{background:var(--red);border-color:var(--red);}
+  .copyfab[hidden]{display:none;}
+
+  /* ---------- tab bar ---------- */
+  .tabs{
+    position:fixed;bottom:0;left:0;right:0;z-index:50;
+    background:var(--ink);
+    display:flex;
+    padding-bottom:env(safe-area-inset-bottom);
+    border-top:2px solid var(--ink);
+  }
+  .tabs-inner{max-width:760px;margin:0 auto;display:flex;width:100%;}
+  .tab{
+    flex:1;
+    background:none;border:0;
+    color:rgba(255,255,255,.55);
+    font-family:"Noto Sans KR",sans-serif;
+    font-size:11px;font-weight:500;
+    padding:9px 4px 11px;
+    cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:color .15s ease;
+  }
+  .tab .glyph{
+    font-family:"Black Han Sans",sans-serif;
+    font-size:17px;line-height:1;
+    width:30px;height:30px;display:grid;place-items:center;
+    border-radius:50%;
+    transition:background-color .15s ease,color .15s ease;
+  }
+  .tab[aria-selected="true"]{color:var(--paper);}
+  .tab[aria-selected="true"] .glyph{background:var(--yellow);color:var(--ink);}
+  .tab:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px;}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1>코믹 웹툰 지침</h1>
+      <span class="sub">NOTEBOOKLM</span>
+    </div>
+    <div class="chips">
+      <span class="chip">프레임 <b>20</b></span>
+      <span class="chip">패널 <b>2–3</b>/프레임</span>
+      <span class="chip">프레임당 <b>9초</b></span>
+      <span class="chip">전체 <b>3분</b></span>
+      <span class="chip">유채색 <b>≤20%</b></span>
+      <span class="chip">인물 <b>지현·태호</b></span>
+      <span class="chip">대사 <b>한국어만</b></span>
+      <span class="chip">슬라이드 <b>20장</b></span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ① -->
+    <section class="view on" id="view-a" role="tabpanel" aria-labelledby="tab-a">
+      <div class="lede">
+        <h2>맞춤 시각적 스타일에 대한 설명</h2>
+        <p>금지 목록 → 팔레트 → 색 균형 → 스타일 → 호흡 → 개그 → 텍스트 → 도입 → 등장인물 → 최종 점검.</p>
+        <span class="path">스튜디오 › 동영상 개요 › 맞춤설정 › 시각적 스타일</span>
+      </div>
+      <div class="codewrap">
+        <div class="codehead">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>style_prompt.txt</span>
+        </div>
+<pre><code id="block-a">NEVER USE — the platform's default look, in any color, at any size, on
+any frame: agenda or table-of-contents frames; grids of numbered cards;
+full-width title bars; a flat panel with a thin top rule and a corner
+icon; two-column before-and-after cards; dated timeline strips; list-only
+frames; title cards with type floating on an empty background; layouts
+built from rounded device, phone, or browser frames; to-do notes and
+checkbox lists; a giant question or exclamation mark as decoration;
+graph-paper or grid grounds; rounded rectangle cards; large flat color
+panels; uniform vector borders; drop shadows; gradients; glossy 3D
+objects and 3D charts; clip-art icons such as magnifying glasses,
+lightbulbs, checkmarks, or crossed-out symbols; scattered sticker icons
+or emoji; a highlighter swash behind text; stock photographs; robots,
+mascots, or AI-assistant characters. Recoloring or restyling any of these
+is still a violation — the layout and the object are what must not
+appear, not merely their default color.
+
+PALETTE LOCK: only #FFFFFF, #1A1A1A, #C9C9C9 screentone gray, #E5383B,
+#FFD23F, and #4A7BD8. Never mint, teal, magenta, pink, violet, neon, or
+pastel.
+
+COLOR BALANCE: the chromatic colors together cover under a fifth of any
+frame — one per panel, two at the very most. Blue is 지현's identity color
+and never moves. Red is emotion only: sound effects, blush hatching, the
+anger vein, the one decisive panel. Yellow appears once every five or six
+frames on a single prop. Panel grounds stay white, and depth comes from
+screentone gray rather than from more color.
+
+STYLE: Korean webtoon comedy, drawn entirely by hand in ink. Every frame
+is a small comic page — two or three panels on white ground, sized
+unevenly, split by clean white gutters, never the same arrangement twice
+and never a grid of equal tiles. Confident black linework of varying
+weight, flat cel fills, screentone dots for shadow, simplified cartoon
+faces. Never semi-realistic modeled shading, photographs, gradients, or
+3D. Black ink outlines and rounded speech bubbles are required; rounded
+shapes appear only as bubbles with a tail pointing at a speaker, never as
+containers holding body text.
+
+PACING: exactly 20 frames, about nine seconds each, roughly three minutes
+total. Each panel is one beat carrying one short bubble, or none when the
+drawing alone lands the joke. A frame is setup, turn, punchline — never a
+paragraph of text. Backgrounds are a few ink strokes with generous white
+space around the characters. Save a frame's last panel for the reaction:
+shrink a character to a round chibi form or blow one face up to fill the
+panel.
+
+COMEDY IS DRAWN, NOT DECORATED: sweat drops, a throbbing anger vein,
+speed lines, vertical gloom lines down a face, blush hatching, a dizzy
+spiral, a wide-mouthed shout — all inked by hand. Sound effects are
+hand-lettered into the panel in rough brush strokes, sized to the
+reaction, free to break across the gutter. Never a clean typeface, never
+boxed.
+
+TEXT: every word on screen is Korean and hand-lettered into the artwork —
+dialogue, sound effects, signs, labels alike. No English anywhere,
+sound effects included; use 헉, 어?!, 후우, 짜잔, 두근두근, 철컥. Never put a
+color block, band, or highlight behind a word — emphasis comes from
+heavier strokes or a word bursting out of its bubble. No typeset caption
+running across the frame.
+
+OPENING: frame 1 is a comic frame like every other — both characters
+already mid-scene, the title hand-lettered on an object in the shot such
+as a signboard, a notebook cover, or a whiteboard, a few words at most.
+Never a title card.
+
+CAST: two Korean characters and no one else — no third person, no robot
+or mascot. 지현, a woman in her thirties: shoulder-length black hair with
+a straight fringe, a blue cardigan over a white tee, dark trousers, the
+eager explainer who leans in. 태호, a man in his thirties: short cropped
+black hair, thick round glasses, a gray sweater over a white shirt
+collar, the skeptical straight man who reacts. Identical hair, clothing,
+and color on all 20 frames — never redesigned, never re-aged, roles never
+swapped. The setting is a Korean home or small office.
+
+LAYOUT HABITS: listed items each get their own panel in a sequence that
+reads as a story, never aligned tiles. A term is defined by one character
+saying it in a bubble and the other reacting in the next panel. Charts
+are drawn crooked by hand on a whiteboard, notebook, or scrap of paper
+inside the scene.
+
+FINAL CHECK, the last frame as strictly as the first: locked palette,
+listed elements only, two or three uneven panels, Korean text only. If a
+layout is not described here, build it from these elements — never fall
+back on a generic presentation template.</code></pre>
+      </div>
+    </section>
+
+    <!-- ② -->
+    <section class="view" id="view-b" role="tabpanel" aria-labelledby="tab-b">
+      <div class="lede">
+        <h2>AI 호스트가 어떤 부분에 집중해야 하나요?</h2>
+        <p>대본을 요약하지 못하게 막고, 내레이션 분량으로 3분을 맞춥니다.</p>
+        <span class="path">스튜디오 › 동영상 개요 › 맞춤설정 › 집중 영역</span>
+      </div>
+      <div class="codewrap">
+        <div class="codehead">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>host_prompt.txt</span>
+        </div>
+<pre><code id="block-b">이 소스는 웹툰 대본입니다. 문서를 요약하거나 설명하지 말고, 등장인물의
+대사를 그대로 살려 장면이 이어지듯 전달해 주세요. "이 대본은", "화자는"
+같은 메타 표현을 쓰지 마세요. 지현과 태호의 말투를 구분해서 읽어 주세요.
+
+다음 말하기 방식은 피해 주세요. 화면 템플릿을 불러옵니다.
+· "○○는 △△입니다" 식의 용어 정의
+· 기존 방식과 새로운 방식을 나란히 놓는 대비
+· 날짜나 단계를 순서대로 짚는 일정 안내
+· 각 구간을 소제목으로 여는 방식
+필요한 내용은 인물의 대화 속에 녹여서 전달해 주세요.
+
+전체 분량은 3분 안팎으로 맞춰 주세요. 한 장면에서 두세 마디씩 짧게
+주고받는 만담 리듬으로, 설명을 늘리지 말고 대사로 넘겨 주세요.
+
+대사는 전부 한국어로 만들어 주세요. 영어 단어나 문장을 섞지 말고,
+영어 용어가 나오면 한국어 표현으로 바꿔서 말해 주세요. 첫 장면부터
+지현과 태호의 대화로 시작하고, 제목을 읽어 주는 도입부는 넣지 마세요.</code></pre>
+      </div>
+    </section>
+
+    <!-- ③ -->
+    <section class="view" id="view-c" role="tabpanel" aria-labelledby="tab-c">
+      <div class="lede">
+        <h2>슬라이드 20장 생성</h2>
+        <p>영상 프레임과 1:1로 대응하는 슬라이드. 망가진 프레임만 골라 교체합니다.</p>
+        <span class="path">스튜디오 › 슬라이드 › 맞춤설정 › 프롬프트</span>
+      </div>
+      <div class="setting">
+        <span class="setting-k">형식</span><span class="setting-v">발표자 슬라이드</span>
+        <span class="setting-k">언어</span><span class="setting-v">한국어</span>
+        <span class="setting-k">길이</span><span class="setting-v">기본</span>
+      </div>
+      <div class="codewrap">
+        <div class="codehead">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>slide_prompt.txt</span>
+        </div>
+<pre><code id="block-c">Make exactly 20 slides — one for each frame of the comic webtoon video
+built from this source, in the same order, so any slide can replace the
+matching frame. Slide 1 replaces frame 1, slide 20 replaces frame 20.
+
+Every slide is a full-bleed comic page filling the 16:9 canvas edge to
+edge. No slide title bar, no header, no footer, no page number, no logo,
+no bullet list, and no text box outside the artwork. The comic is the
+entire slide.
+
+Each slide holds two or three hand-inked panels on white ground, sized
+unevenly, split by clean white gutters. Never repeat the same arrangement
+on consecutive slides and never lay panels out as a grid of equal tiles.
+
+PALETTE LOCK: only #FFFFFF, #1A1A1A, #C9C9C9 screentone gray, #E5383B,
+#FFD23F, and #4A7BD8. No mint, teal, magenta, pink, violet, neon, or
+pastel. Chromatic color covers under a fifth of a slide — one color per
+panel, two at the very most. Blue stays on 지현. Red is emotion only:
+sound effects, blush hatching, the anger vein, the decisive panel. Panel
+grounds stay white, and depth comes from screentone dots rather than from
+more color.
+
+STYLE: Korean webtoon comedy drawn by hand in ink — confident black
+linework of varying weight, flat cel fills, screentone shading,
+simplified cartoon faces. No gradients, drop shadows, photographs, 3D
+objects, semi-realistic modeled faces, clip-art icons, stickers, emoji,
+rounded rectangle cards, graph-paper grounds, robots, or mascots.
+
+TEXT: every word is Korean and hand-lettered into the artwork. Dialogue
+sits in rounded speech bubbles with a tail pointing at the speaker;
+emphasis is a rough hand-lettered sound effect (헉, 어?!, 후우, 짜잔,
+두근두근, 철컥). No English anywhere, sound effects included. Never place a
+color block, band, or highlight behind a word, and never run a typeset
+caption across the slide.
+
+CAST: the same two Korean characters on all 20 slides and no one else.
+지현, a woman in her thirties: shoulder-length black hair with a straight
+fringe, a blue cardigan over a white tee, the eager explainer. 태호, a man
+in his thirties: short cropped black hair, thick round glasses, a gray
+sweater over a white shirt collar, the skeptical straight man. Identical
+hair, clothing, and color on every slide — never redesigned, never a
+third character. The setting is a Korean home or small office.
+
+Slide 1 opens mid-scene with both characters already on stage and the
+title hand-lettered on an object in the shot — a signboard, a notebook
+cover, a whiteboard — a few words at most. Never a title card.
+
+Each slide carries one short exchange: setup, turn, punchline. Never a
+paragraph of text. If a layout is not described here, build it from these
+elements — never fall back on a presentation template.</code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <button class="copyfab" id="fab" type="button" aria-live="polite">지침 복사</button>
+
+  <nav class="tabs" role="tablist" aria-label="지침 보기">
+    <div class="tabs-inner">
+      <button class="tab" id="tab-a" role="tab" aria-selected="true" aria-controls="view-a" tabindex="0" data-view="view-a" data-block="block-a">
+        <span class="glyph">①</span>시각 스타일
+      </button>
+      <button class="tab" id="tab-b" role="tab" aria-selected="false" aria-controls="view-b" tabindex="-1" data-view="view-b" data-block="block-b">
+        <span class="glyph">②</span>호스트
+      </button>
+      <button class="tab" id="tab-c" role="tab" aria-selected="false" aria-controls="view-c" tabindex="-1" data-view="view-c" data-block="block-c">
+        <span class="glyph">③</span>슬라이드
+      </button>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+  var tabs = document.querySelectorAll('.tab');
+  var fab = document.getElementById('fab');
+  var current = 'block-a';
+
+  function activateTab(tab, moveFocus) {
+    tabs.forEach(function (t) {
+      var active = t === tab;
+      t.setAttribute('aria-selected', String(active));
+      t.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    document.querySelectorAll('.view').forEach(function (v) {
+      var active = v.id === tab.dataset.view;
+      v.classList.toggle('on', active);
+      v.hidden = !active;
+    });
+    current = tab.dataset.block;
+    fab.hidden = !current;
+    if (moveFocus) tab.focus();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  document.querySelectorAll('.view:not(.on)').forEach(function (v) { v.hidden = true; });
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () { activateTab(tab, false); });
+    tab.addEventListener('keydown', function (event) {
+      var next = null;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      if (next !== null) {
+        event.preventDefault();
+        activateTab(tabs[next], true);
+      }
+    });
+  });
+
+  fab.addEventListener('click', function () {
+    if (!current) return;
+    var text = document.getElementById(current).textContent;
+    var done = function () {
+      fab.textContent = '복사됨';
+      fab.classList.add('done');
+      setTimeout(function () {
+        fab.textContent = '지침 복사';
+        fab.classList.remove('done');
+      }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  });
+
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+</script>
+</body>
+</html>
